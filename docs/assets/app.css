@@ -301,7 +301,7 @@ footer,.site-foot{border-top:1px solid var(--border-subtle);padding-block:20px 3
  .cm-card>.hint{grid-column:2;grid-row:2;align-self:start}
  .cm-card .mk2{display:none}
  .cm-card>code{grid-column:1/-1;grid-row:3;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
- .cm-card>.bar{grid-column:1/-1;grid-row:4;margin-top:10px;display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-start;align-items:center}
+ .cm-card>.bar{grid-column:1/-1;grid-row:4;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;align-items:center}
  .cm-card .bar .b2:not(.pri){padding:8px 10px}
  .cm-card .bar .lb{display:none}
  .cm-card .bar .b2:last-child{margin-left:auto}
