@@ -4,8 +4,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('.inf');document.
 
 /* keep ! popovers on screen: fixed position, clamped to the viewport */
 function placeInf(w){var b=w.querySelector('.inf'),p=w.querySelector('.infp');if(!b||!p)return;
- var r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,wd=Math.min(320,vw-32);
- p.style.width=wd+'px';p.style.left=Math.max(16,Math.min(r.left,vw-wd-16))+'px';p.style.right='auto';
+ var r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;
+ p.style.left='0px';p.style.right='auto';var wd=p.offsetWidth;p.style.left=Math.max(16,Math.min(r.left,vw-wd-16))+'px';
  var h=p.offsetHeight||80,top=r.bottom+6;if(top+h>vh-12&&r.top-h-6>8)top=r.top-h-6;p.style.top=Math.max(8,top)+'px'}
 document.addEventListener('mouseover',function(e){var w=e.target.closest&&e.target.closest('.infw');if(w)placeInf(w)});
 document.addEventListener('focusin',function(e){var w=e.target.closest&&e.target.closest('.infw');if(w)placeInf(w)});
