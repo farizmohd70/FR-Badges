@@ -1,6 +1,17 @@
 /* Shared header: menu toggle, active link, and the live badge/look count read from the data files. */
 (function(){
 document.addEventListener('click',e=>{const b=e.target.closest('.inf');document.querySelectorAll('.infw.open').forEach(w=>{if(!b||w!==b.parentNode)w.classList.remove('open')});if(b)b.parentNode.classList.toggle('open');var any=!!document.querySelector('.infw.open');if(window.FRNAV){if(any)FRNAV.open('inf',closeInf);else FRNAV.close('inf')}});
+
+/* keep ! popovers on screen: fixed position, clamped to the viewport */
+function placeInf(w){var b=w.querySelector('.inf'),p=w.querySelector('.infp');if(!b||!p)return;
+ var r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight,wd=Math.min(320,vw-32);
+ p.style.width=wd+'px';p.style.left=Math.max(16,Math.min(r.left,vw-wd-16))+'px';p.style.right='auto';
+ var h=p.offsetHeight||80,top=r.bottom+6;if(top+h>vh-12&&r.top-h-6>8)top=r.top-h-6;p.style.top=Math.max(8,top)+'px'}
+document.addEventListener('mouseover',function(e){var w=e.target.closest&&e.target.closest('.infw');if(w)placeInf(w)});
+document.addEventListener('focusin',function(e){var w=e.target.closest&&e.target.closest('.infw');if(w)placeInf(w)});
+document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('.infw');if(w)requestAnimationFrame(function(){placeInf(w)})});
+function replaceOpen(){[].forEach.call(document.querySelectorAll('.infw.open'),placeInf)}
+addEventListener('scroll',replaceOpen,true);addEventListener('resize',replaceOpen);
 function closeInf(){document.querySelectorAll('.infw.open').forEach(function(w){w.classList.remove('open')})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.infw.open').forEach(w=>w.classList.remove('open'))});
 
