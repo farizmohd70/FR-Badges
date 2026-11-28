@@ -1,6 +1,7 @@
 /* Shared header: menu toggle, active link, and the live badge/look count read from the data files. */
 (function(){
-document.addEventListener('click',e=>{const b=e.target.closest('.inf');document.querySelectorAll('.infw.open').forEach(w=>{if(!b||w!==b.parentNode)w.classList.remove('open')});if(b)b.parentNode.classList.toggle('open')});
+document.addEventListener('click',e=>{const b=e.target.closest('.inf');document.querySelectorAll('.infw.open').forEach(w=>{if(!b||w!==b.parentNode)w.classList.remove('open')});if(b)b.parentNode.classList.toggle('open');var any=!!document.querySelector('.infw.open');if(window.FRNAV){if(any)FRNAV.open('inf',closeInf);else FRNAV.close('inf')}});
+function closeInf(){document.querySelectorAll('.infw.open').forEach(function(w){w.classList.remove('open')})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.infw.open').forEach(w=>w.classList.remove('open'))});
 
 var V=(/[?&]v=([0-9]+)/.exec((document.currentScript||{}).src||'')||[])[1]||'';
@@ -9,7 +10,7 @@ var nav=document.getElementById('hnav'),btn=document.getElementById('mbtn');
 if(nav){var here=(location.pathname.replace(/\/$/,'').split('/').pop()||'').replace(/\.html$/,'');
  [].forEach.call(nav.querySelectorAll('a[href]'),function(a){var h=a.getAttribute('href').replace(/\.html$/,'');if(h&&h===here)a.setAttribute('aria-current','page')})}
 if(btn&&nav){
- var set=function(o){nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',o?'true':'false');if(window.ic)btn.innerHTML=ic(o?'x':'menu')};
+ var set=function(o,q){if(!q&&window.FRNAV){if(o)FRNAV.open('menu',function(){set(false,1)});else FRNAV.close('menu')}nav.classList.toggle('open',o);btn.setAttribute('aria-expanded',o?'true':'false');if(window.ic)btn.innerHTML=ic(o?'x':'menu')};
  btn.onclick=function(e){e.stopPropagation();set(!nav.classList.contains('open'))};
  document.addEventListener('click',function(e){if(!nav.contains(e.target))set(false)});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&nav.classList.contains('open')){set(false);btn.focus()}});

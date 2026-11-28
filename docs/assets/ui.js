@@ -4,7 +4,8 @@ const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 let open=null,pop=null,back=null;
 function label(sel){const o=sel.options[sel.selectedIndex];return o?o.textContent:''}
 function sync(sel){const b=sel._ui;if(!b)return;b.firstChild.textContent=label(sel);b.disabled=sel.disabled}
-function close(){if(!open)return;open.b.setAttribute('aria-expanded','false');pop&&pop.remove();back&&back.remove();pop=back=null;const b=open.b;open=null;try{b.focus({preventScroll:true})}catch(e){}}
+function hide(){if(!open)return;open.b.setAttribute('aria-expanded','false');pop&&pop.remove();back&&back.remove();pop=back=null;const b=open.b;open=null;try{b.focus({preventScroll:true})}catch(e){}}
+function close(){hide();window.FRNAV&&FRNAV.close('dd')}
 function sheetMode(sel){return innerWidth<=640&&!!sel.closest('[data-p=looks],[data-p=share]')}
 function place(){if(!open)return;const r=open.b.getBoundingClientRect(),vh=innerHeight;
  if(sheetMode(open.sel)){pop.className='ui-pop ui-sheet';pop.style.cssText='';return}
@@ -19,7 +20,7 @@ function show(sel){
  let html='',n=0;
  [...sel.children].forEach(c=>{
   if(c.tagName==='OPTGROUP'){html+='<div class="ui-gh">'+esc(c.label)+'</div>';[...c.children].forEach(o=>{html+=item(o,n++)})}else html+=item(c,n++)});
- pop.innerHTML=html;document.body.appendChild(pop);open={sel,b};
+ pop.innerHTML=html;document.body.appendChild(pop);open={sel,b};window.FRNAV&&FRNAV.open('dd',hide);
  function item(o,i){return '<div role="option" class="ui-o'+(i===sel.selectedIndex?' on':'')+(o.disabled?' off':'')+'" data-i="'+i+'" aria-selected="'+(i===sel.selectedIndex)+'">'+esc(o.textContent)+'</div>'}
  pop.onclick=e=>{const o=e.target.closest('.ui-o');if(o&&!o.classList.contains('off'))pick(sel,+o.dataset.i)};
  pop.onkeydown=e=>{const os=$$('.ui-o:not(.off)',pop);let i=os.indexOf(document.activeElement);
@@ -57,4 +58,21 @@ document.addEventListener('DOMContentLoaded',()=>{scan();new MutationObserver(ms
 })();
 
 /* page state kept in the browser history, so refresh and the back button stay on the same step or tab */
-window.FRNAV={get(){const s=history.state;return s&&typeof s==='object'?s:{}},push(o){try{history.pushState({...FRNAV.get(),...o},'')}catch(e){}},rep(o){try{history.replaceState({...FRNAV.get(),...o},'')}catch(e){}},pop(f){addEventListener('popstate',()=>f(FRNAV.get()))}};
+/* History helper: normal page states (tabs, filters) plus overlay layers (popups, drawers, menus) that the system Back button closes first. */
+window.FRNAV=(function(){
+const st=[],later=[],ls=[];let skip=0;
+const sig=()=>{const s=Object.assign({},F.get());delete s.d;return JSON.stringify(s)};
+let last='';
+const F={get(){const s=history.state;return s&&typeof s==='object'?s:{}},
+ push(o,url){try{history.pushState(Object.assign({},F.get(),o,{d:st.length}),'',url||location.href)}catch(e){}last=sig()},
+ rep(o,url){try{history.replaceState(Object.assign({},F.get(),o),'',url||location.href)}catch(e){}last=sig()},
+ pop(f){ls.push(f)},
+ open(id,fn){if(st.some(x=>x.id===id))return;st.push({id,fn});const go=()=>{try{history.pushState(Object.assign({},F.get(),{d:st.length}),'')}catch(e){}};if(skip)later.push(go);else go()},
+ close(id){const i=st.findIndex(x=>x.id===id);if(i<0)return;st.splice(i,1);if((F.get().d||0)>st.length){skip++;history.back()}}};
+if(F.get().d)F.rep({d:0});
+last=sig();
+addEventListener('popstate',()=>{
+ if(skip){skip--;if(!skip)later.splice(0).forEach(f=>f());last=sig();return}
+ const d=F.get().d||0;while(st.length>d){const o=st.pop();try{o.fn()}catch(e){}}
+ const k=sig();if(k!==last){last=k;ls.forEach(f=>f(F.get()))}});
+return F})();

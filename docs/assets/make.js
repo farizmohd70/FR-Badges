@@ -10,13 +10,14 @@ const inf=t=>`<span class="infw"><button type="button" class="inf" aria-label="M
 const kb=()=>(P.bytes()/1024).toFixed(0);
 
 /* ---- tabs ---- */
-function setTab(t){tab=t;
+function setTab(t,mode){const prev=tab;tab=t;
  document.querySelectorAll('#tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
  ['build','badge','style'].forEach(k=>{$('#t-'+k).hidden=k!==t});
  const f=$('#t-'+t+' iframe');if(f&&!f.getAttribute('src')){const r=QS.get('remix');f.src=f.dataset.src+'?embed=1'+(t==='badge'&&r?'&remix='+encodeURIComponent(r):'')}
- $('#mbar').hidden=t!=='build';$('#strip').hidden=t!=='build';closeSide();
- try{history.replaceState(history.state,'',t==='build'?location.pathname:location.pathname+'?tab='+t)}catch(e){}}
-document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+ $('#mbar').hidden=t!=='build';$('#strip').hidden=t!=='build';hideSide();FRNAV.close('side');
+ const url=t==='build'?location.pathname:location.pathname+'?tab='+t;
+ if(mode==='push'&&prev!==t)FRNAV.push({tab:t},url);else if(mode==='rep')FRNAV.rep({tab:t},url)}
+document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t,'push'));
 
 /* ---- step 1 ---- */
 function demoLook(){const want=['res-4k','stream-netflix','lang-en','source-remux','acodec-atmos','dr-dolby-vision','source-webdl','codec-hevc'];
@@ -39,7 +40,7 @@ function rSel(){const oc=document.getElementById('chips');if(oc)chipX=oc.scrollL
  <div class="bar"><input type="search" id="q" placeholder="Search, like 4K or Atmos" value="${esc(q)}" aria-label="Search badges"><button type="button" class="ib" id="all" aria-label="Pick all shown" title="Pick all shown">${IC.all}</button><button type="button" class="ib" id="none" aria-label="Clear shown" title="Clear shown">${IC.clr}</button><button type="button" class="b2" id="mkb">${ic('badge')}Create your own badge</button></div>
  <div class="chips" id="chips" role="tablist" aria-label="Category"></div><div id="grid"></div>`;
  {const c=document.getElementById('dvw');if(c){c.checked=P.dvwOn();c.onchange=()=>P.setDvw(c.checked)}}
- $('#mkb').onclick=()=>setTab('badge');
+ $('#mkb').onclick=()=>setTab('badge','push');
  const ch=[['all','All']].concat(P.CAT.groups.map(g=>[g.id,g.name]),[['community','Community made']]);if(!ch.some(c=>c[0]===grp))grp='all';
  counts.community=P.comCount();
  $('#chips').innerHTML=ch.map(([id,n])=>`<button type="button" class="chip ${grp===id?'on':''}" data-g="${id}">${esc(n)}${id==='all'?'':`<i>${counts[id]||0}</i>`}</button>`).join('');
@@ -150,8 +151,9 @@ function stat(){const b=$('#big'),b2=$('#big2'),w=S.sel.size>200?'<div class="wa
 function rSide(){rPv();rSo();rUrl();stat()}
 
 /* ---- mobile drawer ---- */
-function openSide(){$('#side').classList.add('open');$('#scrim').hidden=false;$('#mpv span').textContent='Close';$('#mpv').setAttribute('aria-expanded','true')}
-function closeSide(){$('#side').classList.remove('open');$('#scrim').hidden=true;$('#mpv span').textContent='Preview';$('#mpv').setAttribute('aria-expanded','false')}
+function openSide(){$('#side').classList.add('open');$('#scrim').hidden=false;$('#mpv span').textContent='Close';$('#mpv').setAttribute('aria-expanded','true');FRNAV.open('side',hideSide)}
+function hideSide(){$('#side').classList.remove('open');$('#scrim').hidden=true;$('#mpv span').textContent='Preview';$('#mpv').setAttribute('aria-expanded','false')}
+function closeSide(){hideSide();FRNAV.close('side')}
 $('#mpv').onclick=()=>$('#side').classList.contains('open')?closeSide():openSide();
 $('#scrim').onclick=closeSide;
 $('#mcp').onclick=copyUrl;
@@ -162,7 +164,7 @@ matchMedia('(min-width:1000px)').addEventListener('change',closeSide);
 $('#strip').onsubmit=async e=>{e.preventDefault();if(!$('#imp').value.trim()){$('#msg').textContent='Paste a URL, JSON or share code first.';return}const b=$('#go');b.disabled=true;$('#msg').textContent='Loading...';const r=await P.importAny($('#imp').value);b.disabled=false;
  if(r.err){$('#msg').textContent=r.err;return}$('#msg').textContent='';P.toast('Loaded '+r.n+' badges'+(r.unknown?', skipped '+r.unknown+' not in the catalog':''));$('#imp').value='';setSub('sel')};
 $('#undo').onclick=()=>P.undo();
-$('#helpB').onclick=()=>$('#help').showModal();$('#helpX').onclick=()=>$('#help').close();
+$('#helpB').onclick=()=>{$('#help').showModal();FRNAV.open('help',()=>$('#help').close())};$('#helpX').onclick=()=>$('#help').close();$('#help').addEventListener('close',()=>FRNAV.close('help'));
 
 P.on(why=>{stat();
  if(why==='name'){rUrl();return}
@@ -176,7 +178,7 @@ P.on(why=>{stat();
 
 P.init({draft:true});
 rLook();rPre();rOut();setSub(sub,true);rSide();
-FRNAV.pop(s=>{if(s.sub)setSub(s.sub,true)});
-setTab(tab);
+FRNAV.pop(s=>{setTab(s.tab||'build','pop');if(s.sub)setSub(s.sub,true)});
+setTab(tab,'rep');
 {const ld=QS.get('load');if(ld&&/^https?:\/\//.test(ld)){P.importAny(ld).then(r=>{if(r.err){P.toast(r.err);return}P.toast('Loaded '+r.n+' badges'+(r.unknown?', skipped '+r.unknown+' not in the catalog':''));setSub('sel')})}}
 

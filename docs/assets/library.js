@@ -31,9 +31,10 @@ function pick(id,btn){cur=id;const b=P.byId[id],d=$('#det');
  <dl><dt>Slug</dt><dd>${esc(b.id)}</dd><dt>File</dt><dd>${esc(b.f)}</dd><dt>Matches</dt><dd>${esc(b.p)}</dd></dl>
  <div class="copyrow"><button type="button" class="b2 sm" data-cp="p">${ic('copy')}Copy pattern</button><button type="button" class="b2 sm" data-cp="s">${ic('link')}Copy slug</button><a class="b2 sm" href="make" style="text-decoration:none">${ic('package')}Open Pack Builder</a></div>
  <h4 class="shd" style="margin-top:16px">In every look</h4><div class="all">${P.STYLES_UI.map(s=>`<button type="button" data-look="${s.id}" title="${esc(s.name)}"><img loading="lazy" alt="" src="${P.src(id,s.id)}"><span>${esc(s.name)}</span></button>`).join('')}</div>`;
- d.hidden=false;d._from=btn;$('#dx').focus();
+ d.hidden=false;d._from=btn;$('#dx').focus();FRNAV.open('det',hide);
  document.querySelectorAll('.bt').forEach(x=>x.setAttribute('aria-expanded',x.dataset.id===id))}
-function close(){const d=$('#det');if(d.hidden)return;d.hidden=true;cur=null;document.querySelectorAll('.bt[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));if(d._from&&document.contains(d._from))d._from.focus()}
+function close(){hide();FRNAV.close('det')}
+function hide(){const d=$('#det');if(d.hidden)return;d.hidden=true;cur=null;document.querySelectorAll('.bt[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));if(d._from&&document.contains(d._from))d._from.focus()}
 $('#grid').addEventListener('click',e=>{const t=e.target.closest('.bt');if(!t)return;if(cur===t.dataset.id){close();return}pick(t.dataset.id,t)});
 $('#det').addEventListener('click',e=>{if(e.target.closest('#dx')){close();return}
  const c=e.target.closest('[data-cp]');if(c){const b=P.byId[cur];P.copy(c.dataset.cp==='p'?b.p:b.id,c.dataset.cp==='p'?'Pattern copied':'Slug copied');return}

@@ -83,11 +83,12 @@ function pkRender(){const q=$('#pmq').value.trim().toLowerCase(),b=$('#pmb');if(
   b.innerHTML='<p class="hint">How the badges sit on a Nuvio stream card. Nuvio shows them 16dp tall with a small gap, under the title lines.</p><div class="ncs">'+cards.join('')+'</div>'+(f.length>48?`<p class="hint">Showing the first 48 of ${f.length}. Use search to find others.</p>`:'');return}
  const gn2={};(pk.g||[]).forEach(g=>gn2[g.id]=g.name);const by={},ord=[];f.forEach(x=>{const g=x.groupId||'';if(!by[g]){by[g]=[];ord.push(g)}by[g].push(x)});
  b.innerHTML=ord.map(g=>`<h4 class="shd">${esc(gn2[g]||'Badges')} (${by[g].length})</h4><div class="pm-g">${by[g].map(x=>`<figure><img loading="lazy" src="${esc(x.imageURL)}" alt="${esc(x.name||'')}"><figcaption>${esc(x.name||x.id)}</figcaption></figure>`).join('')}</div>`).join('')}
-function closePack(){$('#pm').hidden=true;document.body.style.overflow='';pk=null}
+function hidePack(){$('#pm').hidden=true;document.body.style.overflow='';pk=null}
+function closePack(){hidePack();FRNAV.close('pm')}
 function openPack(id){const p=packs.find(x=>x.id===id);if(!p)return;pk=null;pkv='all';$('#pmq').value='';
  [...document.querySelectorAll('#pm [data-pv]')].forEach(b=>b.classList.toggle('on',b.dataset.pv==='all'));
  $('#pmn').textContent=p.n;$('#pmc').textContent=p.c+' badges. Style pack';$('#pmb').innerHTML='<p class="hint">Loading the pack.</p>';
- $('#pm').hidden=false;document.body.style.overflow='hidden';$('#pmx').focus();$('#pml').onclick=()=>P_copy(PLINK(id));
+ $('#pm').hidden=false;document.body.style.overflow='hidden';$('#pmx').focus();FRNAV.open('pm',hidePack);$('#pml').onclick=()=>P_copy(PLINK(id));
  fetch(PLINK(id)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{pk={f:(m.filters||[]).filter(x=>x&&x.id&&/^https:\/\//.test(x.imageURL||'')),g:m.groups||[]};$('#pmc').textContent=pk.f.length+' badges. Style pack';pkRender()}).catch(()=>{$('#pmb').innerHTML='<p class="hint warn">Could not load this pack. Try again in a moment.</p>'})}
 $('#pmx').onclick=closePack;$('#pm').addEventListener('click',e=>{if(e.target.id==='pm')closePack()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pm').hidden)closePack()});
