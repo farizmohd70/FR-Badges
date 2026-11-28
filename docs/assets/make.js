@@ -19,11 +19,12 @@ function setTab(t){tab=t;
 document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 
 /* ---- step 1 ---- */
-function rLook(){const ids=demoIds().slice(0,4);
- $('#look').innerHTML=P.STYLES_UI.map((s,i,A)=>(s.animated&&!(A[i-1]&&A[i-1].animated)?'<div class="rgn">Animated</div>':'')+`<div class="lk2w"><button type="button" class="lk2" aria-pressed="${S.style===s.id}" data-st="${s.id}"><span class="sw" style="background:${P.bgCol(s.id)}">${ids.map(i=>P.img(i,'',s.id)).join('')}</span><span><b>${esc(s.name)}</b></span></button><span class="infw lkinf"><button type="button" class="inf" aria-label="About ${esc(s.name)}">${ic('info')}</button><span class="infp" role="tooltip">${esc(s.note)}</span></span></div>`).join('');
- document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>P.setStyle(b.dataset.st))}
-function rLook2(){}
-function markLook(){document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===S.style))}
+function demoLook(){const want=['res-4k','stream-netflix','lang-en','source-remux','acodec-atmos','dr-dolby-vision','source-webdl','codec-hevc'];
+ const ok=want.filter(i=>P.byId[i]);return ok.length>=5?ok.slice(0,6):demoIds().slice(0,6)}
+function rLook(){const ids=demoLook();
+ $('#look').innerHTML=P.STYLES_UI.map((s,i,A)=>(s.animated&&!(A[i-1]&&A[i-1].animated)?'<div class="rgn">Animated</div>':'')+`<div class="lk3${S.style===s.id?' on':''}" data-st="${s.id}"><div class="sw" tabindex="0" role="group" aria-label="${esc(s.name)} preview, scroll for more" style="background:${P.bgCol(s.id)}">${ids.map(i=>P.img(i,'',s.id)).join('')}</div><div class="lkr"><button type="button" class="lk3n" aria-pressed="${S.style===s.id}" data-pick="${s.id}">${esc(s.name)}</button><span class="infw"><button type="button" class="inf" aria-label="About ${esc(s.name)}">${ic('info')}</button><span class="infp" role="tooltip">${esc(s.note)}</span></span></div></div>`).join('');
+ document.querySelectorAll('.lk3').forEach(b=>b.onclick=e=>{if(e.target.closest('.infw'))return;P.setStyle(b.dataset.st)})}
+function markLook(){document.querySelectorAll('.lk3').forEach(b=>{const on=b.dataset.st===S.style;b.classList.toggle('on',on);b.querySelector('.lk3n').setAttribute('aria-pressed',on)})}
 function rPre(){$('#presets').innerHTML='<span class="l">Start from</span>'+START.map(([k,n,d])=>`<button type="button" class="b2 sm" data-p="${k}" title="${esc(d)}">${esc(n)}</button>`).join('');
  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=P.preset(b.dataset.p);P.toast(n+' badges picked');setSub('sel')})}
 
