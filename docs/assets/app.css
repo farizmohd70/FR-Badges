@@ -398,7 +398,6 @@ section.lib-g{padding-top:0}
 .opk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--border-subtle)}
 .opk:last-child{border-bottom:0}
 .opk-s{grid-column:1/-1;background:#1B1E24;border-radius:6px;padding:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.opk-s.lt{background:#E5E7EB}
 .opk-b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;height:30px;overflow:hidden;width:100%}
 .opk-b img{height:28px;width:auto;flex:none;display:block}
 .opk .n{font-weight:600;font-size:14px;color:var(--text-primary)}
