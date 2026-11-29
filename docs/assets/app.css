@@ -411,3 +411,4 @@ section.lib-g{padding-top:0}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--bg-elevated);color:var(--text-primary);font-weight:600}
 @media(max-width:700px){.opk-b{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;height:32px}.opk-b::-webkit-scrollbar{display:none}}
+.opk-s.bk{background:#8A8F98}
