@@ -13,18 +13,20 @@ const rest=CAT.groups.map(g=>g.id).filter(g=>!mapped.has(g));
 if(rest.length)SUP.push(['other','Other',rest,'more']);
 const GN=Object.fromEntries(CAT.groups.map(g=>[g.id,g.name])),GC=Object.fromEntries(CAT.groups.map(g=>[g.id,g.color]));
 const st0=FRNAV.get();
-let q=st0.q||'',cat=st0.c||'all',look=st0.s||(P.S.style||'glass'),cur=null;
+let mode=st0.m==='packs'?'packs':'badges',q=st0.q||'',cat=st0.c||'all',look=st0.s||(P.S.style||'glass'),cur=null;
 if(!P.STYLES.some(s=>s.id===look))look='glass';
 const inCat=(b,c)=>{const e=SUP.find(s=>s[0]===c);return !e||!e[2]||e[2].includes(b.g)};
 const visible=()=>{P.S.style=look;return CAT.badges.filter(b=>!P.same1l(b.id))};
 function counts(){const v=visible(),qq=q.trim().toLowerCase(),m=v.filter(b=>!qq||b.hay.includes(qq)||b.p.toLowerCase().includes(qq));const c={};SUP.forEach(s=>c[s[0]]=m.filter(b=>inCat(b,s[0])).length);return {m,c}}
 function tabs(c){$('#tabs').innerHTML=SUP.map(s=>`<button type="button" role="tab" class="chip ${cat===s[0]?'on':''}" aria-selected="${cat===s[0]}" data-c="${s[0]}">${ic(s[3]||'more')}${s[1]}<i>${c[s[0]]}</i></button>`).join('')}
-function draw(){const {m,c}=counts();tabs(c);const l=m.filter(b=>inCat(b,cat));
+function modeUi(){const pk=mode==='packs';document.querySelectorAll('#lmode [data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===mode);b.classList.toggle('on',b.dataset.m===mode)});$('#tabs').parentNode.hidden=pk;$('#look').parentNode.hidden=pk;$('#q').placeholder=pk?'Search packs, like Neon or animated':'Search badges, like 4K or Atmos';$('#grid').hidden=pk;$('#pgrid').hidden=!pk}
+function drawPk(){const l=window.FRPACKS.find(q);$('#pgrid').innerHTML=window.FRPACKS.html(l);$('#cnt').textContent=l.length+' ready-made pack'+(l.length===1?'':'s')+(q.trim()?' matching "'+q.trim()+'"':'')}
+function draw(){modeUi();if(mode==='packs'){hide();drawPk();return}const {m,c}=counts();tabs(c);const l=m.filter(b=>inCat(b,cat));
  $('#cnt').textContent=l.length+' badge'+(l.length===1?'':'s')+(q.trim()?' matching "'+q.trim()+'"':'')+' shown in '+P.STYLES.find(s=>s.id===look).name;
  if(!l.length){$('#grid').innerHTML='<div class="empty">Nothing found. Try a different word.</div>';return}
  const by={},ord=[];l.forEach(b=>{if(!by[b.g]){by[b.g]=[];ord.push(b.g)}by[b.g].push(b)});
  $('#grid').innerHTML=ord.map(g=>`<section class="lib-g"><h3><span class="dot" style="background:${GC[g]||'var(--text-muted)'};width:8px;height:8px;border-radius:2px"></span>${esc(GN[g]||g)} <span class="c">${by[g].length}</span></h3><div class="lib-grid">${by[g].map(b=>`<button type="button" class="bt" data-id="${b.id}" aria-haspopup="dialog" title="${esc(b.n)}"><span class="im">${P.img(b.id,'',look).replace('<img ','<img loading="lazy" ')}</span><span class="nm">${esc(b.n)}</span><span class="rx">${esc(b.p.length>150?b.p.slice(0,150)+'...':b.p)}</span></button>`).join('')}</div></section>`).join('')}
-function save(){FRNAV.rep({q,c:cat,s:look})}
+function save(){FRNAV.rep({q,c:cat,s:look,m:mode==='packs'?'packs':undefined})}
 function pick(id,btn){cur=id;const b=P.byId[id],d=$('#det');
  d.innerHTML=`<button type="button" class="b2 sm x" id="dx" aria-label="Close">${ic('x')}Close</button><h3>${esc(b.n)}</h3><div class="hint" style="margin:0">${esc(GN[b.g]||b.g)}</div>
  <div class="big">${P.img(id,'',look)}</div>
@@ -46,5 +48,7 @@ let tm=0;$('#q').addEventListener('input',e=>{q=e.target.value;clearTimeout(tm);
 function setLook(id){look=id;$('#look').value=id;save();const keep=cur;draw();if(keep)pick(keep,document.querySelector('.bt[data-id="'+keep+'"]'))}
 $('#look').innerHTML=P.STYLES_UI.map(s=>`<option value="${s.id}">${esc(s.name)}${s.animated?' (animated)':''}</option>`).join('');
 $('#look').value=look;$('#look').onchange=e=>setLook(e.target.value);
+$('#lmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.dataset.m===mode)return;mode=b.dataset.m;save();draw()});
+const tt=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt.t);tt.t=setTimeout(()=>t.classList.remove('show'),2400)};window.FRPACKS.bind($('#pgrid'),tt);
 $('#q').value=q;draw();
 })();

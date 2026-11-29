@@ -32,7 +32,7 @@ function renderAdm(){if(!ADMIN)return;let el=document.getElementById('adm');if(!
  const m={};let none=0;for(const x of all)x.u?((m[x.u]=m[x.u]||{b:0,p:0}).b++):none++;for(const x of packs)x.u?((m[x.u]=m[x.u]||{b:0,p:0}).p++):none++;
  const ids=Object.keys(m).sort((a,b)=>(m[b].b+m[b].p)-(m[a].b+m[a].p));
  el.innerHTML=`<b>${ids.length}</b> makers · <b>${all.length}</b> badges · <b>${packs.length}</b> packs${none?` · ${none} older items without a maker id`:''}`+(ids.length?'<div class="bar" style="margin-top:6px;flex-wrap:wrap">'+ids.slice(0,12).map(i=>`<button class="b2 sm${maker===i?' on':''}" data-mk="${i}">${i} · ${m[i].b} badge${m[i].b===1?'':'s'}, ${m[i].p} pack${m[i].p===1?'':'s'}</button>`).join('')+(maker?'<button class="b2 sm" data-mk="">Show all</button>':'')+'</div>':'');
- el.onclick=e=>{const t=e.target.closest('[data-mk]');if(!t)return;maker=t.dataset.mk===maker?'':t.dataset.mk;keepF();view==='packs'?drawPacks():draw()}}
+ el.onclick=e=>{const t=e.target.closest('[data-mk]');if(!t)return;maker=t.dataset.mk===maker?'':t.dataset.mk;keepF();redraw()}}
 function draw(){const q=$('#q').value.trim().toLowerCase(),cat=$('#cat').value,so=$('#sort').value;
  let l=all.filter(b=>(!q||(b.n+' '+b.p).toLowerCase().includes(q))&&(!cat||(b.g||'community')===cat)&&(!maker||b.u===maker)&&(ADMIN||reps(b)<HIDE_AT));
  if(so==='liked')l=l.slice().sort((a,b)=>likes(b)-likes(a));
@@ -93,15 +93,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pm').hidden)cl
 $('#pmq').oninput=pkRender;
 document.querySelectorAll('#pm [data-pv]').forEach(b=>b.onclick=()=>{pkv=b.dataset.pv;document.querySelectorAll('#pm [data-pv]').forEach(x=>x.classList.toggle('on',x===b));pkRender()});
 function setView(v2,pop){if(!pop&&v2!==view)FRNAV.push({view:v2});view=v2;$$('#vt [data-v]').forEach(b=>{const on=b.dataset.v===v2;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- $('#list').hidden=v2!=='badges';{const h=$('#cth');h.className='ct-h'+(v2==='packs'?' pk':'');h.innerHTML=v2==='packs'?'<span>Sample strip</span><span>Pack</span><span>Creator</span><span></span>':'<span>Sample</span><span>Name</span><span>Matches</span><span>Creator</span><span></span>'}$('#plist').hidden=v2!=='packs';const ui=$('#cat')._ui;if(ui)ui.hidden=v2!=='badges';
- $('#q').placeholder=v2==='packs'?'Search packs':'Search badges';v2==='packs'?drawPacks():draw()}
+ $('#list').hidden=v2!=='badges';{const h=$('#cth');h.className='ct-h'+(v2==='packs'?' pk':'');h.innerHTML=v2==='packs'?'<span>Sample strip</span><span>Pack</span><span>Creator</span><span></span>':'<span>Sample</span><span>Name</span><span>Matches</span><span>Creator</span><span></span>'}$('#plist').hidden=v2!=='packs';$('#olist').hidden=v2!=='official';$('#cth').hidden=v2==='official';const ui=$('#cat')._ui;if(ui)ui.hidden=v2!=='badges';
+ $('#q').placeholder=v2==='badges'?'Search badges':'Search packs';{const sw=$('#sortw');if(sw)sw.style.display=v2==='official'?'none':''}redraw()}
+function drawOff(){const l=window.FRPACKS.find($('#q').value);$('#olist').innerHTML=window.FRPACKS.html(l,true);$('#note').textContent=''}
+function redraw(){view==='packs'?drawPacks():view==='official'?drawOff():draw()}
+window.FRPACKS.bind($('#olist'),toast);
 const $$=s=>[...document.querySelectorAll(s)];
 $$('#vt [data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 FRNAV.pop(s=>setView(s.view||'badges',true));
-{const sv=FRNAV.get().view;if(sv==='packs')setView('packs',true);else FRNAV.rep({view})}
+{const sv=FRNAV.get().view;if(sv==='packs'||sv==='official')setView(sv,true);else FRNAV.rep({view})}
 function keepF(){FRNAV.rep({q:$('#q').value,cat:$('#cat').value,so:$('#sort').value,mk:maker})}
 {const s=FRNAV.get();if(s.q)$('#q').value=s.q;if(s.so)$('#sort').value=s.so;maker=s.mk||''}
-$('#q').oninput=()=>{keepF();view==='packs'?drawPacks():draw()};$('#cat').onchange=()=>{keepF();draw()};$('#sort').onchange=()=>{keepF();view==='packs'?drawPacks():draw()};
+$('#q').oninput=()=>{keepF();redraw()};$('#cat').onchange=()=>{keepF();draw()};$('#sort').onchange=()=>{keepF();redraw()};
 if(ADMIN)$('#note').insertAdjacentHTML('beforebegin','<p class="hint warn">Admin mode: you can edit or delete any badge here.</p>');
 fetch(BASE+'packs.json').then(r=>r.ok?r.json():[]).then(l=>{packs=Array.isArray(l)?l.filter(p=>/^[0-9a-f]{12}$/.test(p.id)):[];if(view==='packs')drawPacks()}).catch(()=>{});
 const stats=W?fetch(W+'/stats').then(r=>r.json()).then(j=>{if(j&&j.ok){S=j.s||{};hasStats=true;$('#sortw').hidden=false}}).catch(()=>{}):Promise.resolve();
