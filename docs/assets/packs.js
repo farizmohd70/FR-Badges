@@ -3,7 +3,7 @@
 const RAW='https://raw.githubusercontent.com/farizmohd70/FR-Badges/main/';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const list=(window.STYLES_DATA||[]).map(s=>{const anim=/^animated/i.test(s.note);
- return {id:s.id,name:s.name,note:s.note,bg:s.bg,anim,file:s.folder==='Badges'?'badges.json':s.folder.toLowerCase()+'.json',img:RAW+s.folder+'/subpack.'+(anim?'gif':'png')}});
+ return {id:s.id,name:s.name,note:s.note,bg:s.bg,anim,file:s.folder==='Badges'?'badges.json':s.folder.toLowerCase()+'.json',img:RAW+s.folder+'/subpack.'+(anim?'webp':'png')}});
 list.forEach(p=>p.url=RAW+p.file);
 const find=(q)=>{q=(q||'').trim().toLowerCase();return list.filter(p=>!q||p.name.toLowerCase().includes(q)||p.note.toLowerCase().includes(q))};
 const DEMO=['res-4k','lang-en','stream-netflix','source-remux','lang-hi','stream-prime-video','dr-dolby-vision','lang-es','stream-apple-tv','acodec-atmos','stream-disney-plus','lang-fr','stream-max','codec-hevc','stream-hulu','source-webdl','stream-paramount'];
